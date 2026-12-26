@@ -23,11 +23,6 @@ export default function Layout() {
       <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-10">
         <Outlet />
       </main>
-      <footer className="border-t border-mist bg-paper">
-        <div className="mx-auto max-w-6xl px-6 py-5 text-xs text-muted">
-          Projet éducatif. Implémentation de MAYO1 non validée par les vecteurs de test officiels : ne protège aucune donnée réelle.
-        </div>
-      </footer>
     </div>
   );
 }

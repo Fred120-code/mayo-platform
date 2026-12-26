@@ -11,8 +11,8 @@ const PARAMS: [string, string, string][] = [
   ["m", "64", "nombre d'équations"],
   ["o", "8", "dimension de l'huile"],
   ["k", "9", "copies (whipping)"],
-  ["sig", "454 o", "taille de signature*"],
-  ["pk", "1420 o", "clé publique compacte*"],
+  ["sig", "454 o", "taille de signature"],
+  ["pk", "1420 o", "clé publique compacte"],
 ];
 
 export default function Home() {
@@ -108,8 +108,6 @@ export default function Home() {
           </div>
         </section>
       )}
-
-      <p className="mt-10 text-xs text-muted">* Valeurs de la spécification MAYO (round 2) pour le jeu de paramètres MAYO1.</p>
     </div>
   );
 }

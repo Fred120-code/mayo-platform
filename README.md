@@ -39,6 +39,18 @@ sur http://127.0.0.1:8000 (l'ancienne page de laboratoire reste sur `/legacy-lab
 
 **Docker** (à la racine) : `docker build -t mayo-platform . && docker run -p 8000:8000 -e ADMIN_PASSWORD=... mayo-platform`
 
+## Déployer sur Render
+
+Le fichier [`render.yaml`](render.yaml) décrit le service (Docker, offre gratuite, une seule instance).
+
+1. Sur render.com : **New → Blueprint**, puis choisir ce dépôt GitHub.
+2. Render lit `render.yaml`, crée le service `mayo-platform` et génère un `ADMIN_PASSWORD` aléatoire
+   (visible dans l'onglet **Environment** du service : c'est le mot de passe d'Oscar).
+3. Chaque `git push` sur la branche suivie redéploie automatiquement.
+
+Limites de l'offre gratuite : le service s'endort après ~15 min d'inactivité (réveil en 30 à 60 s)
+et les salles, gardées en mémoire, sont perdues à chaque redémarrage.
+
 ## Pages
 
 | Route | Rôle |

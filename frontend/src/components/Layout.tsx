@@ -16,7 +16,7 @@ export default function Layout() {
           <nav className="flex gap-6">
             <NavLink to="/" end className={link}>Accueil</NavLink>
             <NavLink to="/lab" className={link}>Laboratoire</NavLink>
-            <NavLink to="/admin" className={link}>Administration</NavLink>
+            <NavLink to="/oscar" className={link}>Oscar</NavLink>
           </nav>
         </div>
       </header>

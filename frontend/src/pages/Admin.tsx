@@ -20,14 +20,14 @@ const MODES = [
   ["admin_key", "Signé avec ma clé"],
   ["forged_sig", "Réutiliser la signature de l'expéditeur affiché"],
 ] as const;
-const who = (r: string) => (r === "alice" ? "Alice" : r === "bob" ? "Bob" : "Administrateur");
+const who = (r: string) => (r === "alice" ? "Alice" : r === "bob" ? "Bob" : "Oscar");
 
 function Login({ onToken }: { onToken: (t: string) => void }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   return (
-    <Card title="Console administrateur" className="mx-auto mt-10 max-w-md">
+    <Card title="Oscar · Accès attaquant" className="mx-auto mt-10 max-w-md">
       <form onSubmit={async (e) => {
         e.preventDefault();
         setBusy(true);
@@ -71,9 +71,9 @@ export default function Admin() {
     <div>
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Console administrateur</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Oscar · Attaquant au milieu du canal</h1>
           <p className="mt-1 text-sm text-muted">
-            Tu es l'attaquant au milieu du canal. {adminFp ? <>Ton empreinte : <span className="font-mono">{adminFp}</span></> : "Tes clés seront créées à ta première signature."}
+            Tu interceptes les échanges entre Alice et Bob. {adminFp ? <>Ton empreinte : <span className="font-mono">{adminFp}</span></> : "Tes clés seront créées à ta première signature."}
           </p>
         </div>
         <Button variant="ghost" onClick={logout}>Se déconnecter</Button>
@@ -167,7 +167,7 @@ function MessageRow({ m, call }: { m: AdminMessage; call: (path: string, body?: 
         <span className="font-semibold">n°{m.seq}</span>
         <span>{who(m.sender)} → {who(m.recipient)}</span>
         <Badge tone={tone}>{m.status === "held" ? "Retenu" : m.status === "dropped" ? "Bloqué" : "Livré"}</Badge>
-        {m.origin === "admin" && <Badge tone="info">Injecté par l'admin</Badge>}
+        {m.origin === "admin" && <Badge tone="info">Injecté par Oscar</Badge>}
         {m.replay && <Badge tone="warn">Rejeu</Badge>}
         {!m.signature_hex && <Badge tone="ko">Non signé</Badge>}
       </div>

@@ -12,7 +12,8 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/room/:code" element={<Room />} />
         <Route path="/lab" element={<Lab />} />
-        <Route path="/admin" element={<Admin />} />
+        <Route path="/oscar" element={<Admin />} />
+        <Route path="/admin" element={<Navigate to="/oscar" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

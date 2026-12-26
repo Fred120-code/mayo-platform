@@ -3,8 +3,8 @@
 Plateforme éducative autour de la signature post-quantique MAYO1.
 
 ```
-backend/    FastAPI : moteur MAYO (Python), laboratoire de calcul, salles temps réel, console admin
-frontend/   React + Vite + TypeScript + Tailwind : accueil, salle Alice/Bob, console admin, laboratoire
+backend/    FastAPI : moteur MAYO (Python), laboratoire de calcul, salles temps réel, console d'Oscar (attaquant)
+frontend/   React + Vite + TypeScript + Tailwind : accueil, salle Alice/Bob, console d'Oscar, laboratoire
 ```
 
 ## Lancer le backend
@@ -45,7 +45,7 @@ sur http://127.0.0.1:8000 (l'ancienne page de laboratoire reste sur `/legacy-lab
 |---|---|
 | `/` | créer ou rejoindre une salle avec un code |
 | `/room/:code` | salle en temps réel : clés, empreinte de confiance, messages et fichiers signés, vérification et workflow animé |
-| `/admin` | console admin : salles, trafic, interception, modification, blocage, injection, rejeu |
+| `/oscar` | console d'Oscar, l'attaquant au milieu du canal : salles, trafic, interception, modification, blocage, injection, rejeu |
 | `/lab` | laboratoire de calcul : génération, signature et vérification pas à pas |
 
 ## Tests
@@ -61,7 +61,7 @@ cd backend && pytest tests/test_platform.py
 3. Chacun génère ses clés (`/keys`) et obtient une empreinte.
 4. Alice envoie un texte ou un fichier signé (`/messages`). Bob le vérifie (`/messages/{seq}/verify`)
    en donnant l'empreinte d'Alice reçue par un autre canal. Bob peut répondre à Alice.
-5. L'admin (`/api/admin/login`) voit tout le trafic, active l'interception d'une salle, modifie,
+5. Oscar, l'attaquant (`/api/admin/login`), voit tout le trafic, active l'interception d'une salle, modifie,
    libère ou bloque un message, ou injecte ses propres messages.
 
 ## Verdicts de vérification
@@ -79,7 +79,7 @@ cd backend && pytest tests/test_platform.py
 
 Participants (`/ws/rooms/{code}?token=…`) : `hello`, `presence`, `peer_joined`, `keys_ready`, `signing`,
 `message_status`, `message_received`, `message_verified`.
-Admin (`/ws/admin?token=…`) : `hello`, `room_updated`, `room_closed`, `transit`, `message_updated`.
+Oscar (`/ws/admin?token=…`) : `hello`, `room_updated`, `room_closed`, `transit`, `message_updated`.
 
 ## Limites
 

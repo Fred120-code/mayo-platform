@@ -91,7 +91,7 @@ function RoomView({ session }: { session: Session }) {
   const me = state.you;
   const peer = state.participants.find((p) => p.role !== me.role);
   const nameOf = (role: string) =>
-    role === "admin" ? "Administrateur" : state.participants.find((p) => p.role === role)?.name ?? (role === "alice" ? "Alice" : "Bob");
+    role === "admin" ? "Oscar" : state.participants.find((p) => p.role === role)?.name ?? (role === "alice" ? "Alice" : "Bob");
 
   async function genKeys() {
     setKeysBusy(true);
@@ -139,7 +139,7 @@ function RoomView({ session }: { session: Session }) {
   return (
     <div>
       <div className="mb-6 rounded border border-l-4 border-mist border-l-warn bg-warn/5 px-4 py-2.5 text-sm text-ink">
-        Cette salle peut être observée par l'administrateur de la plateforme (simulation pédagogique).
+        Oscar, l'attaquant, peut intercepter, modifier ou injecter des messages dans cette salle (simulation pédagogique).
       </div>
 
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">

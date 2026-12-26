@@ -45,8 +45,7 @@ export default function Home() {
     <div>
       <section className="grid gap-10 border-b border-mist pb-10 lg:grid-cols-[1fr_320px]">
         <div>
-          <p className="font-mono text-xs uppercase tracking-wider text-muted">Signature post-quantique · Simulation</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight">Échange de messages signés avec MAYO1</h1>
+          <h1 className="text-3xl font-semibold tracking-tight">Échange de messages signés avec MAYO1</h1>
           <p className="mt-4 max-w-2xl leading-relaxed text-muted">
             Deux participants rejoignent une salle à l'aide d'un code. L'expéditeur signe un message ou un fichier avec MAYO1,
             le destinataire en vérifie l'authenticité et l'intégrité. Un administrateur peut intercepter, modifier ou rejouer

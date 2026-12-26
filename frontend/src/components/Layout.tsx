@@ -10,9 +10,8 @@ export default function Layout() {
     <div className="flex min-h-screen flex-col">
       <header className="border-b border-mist bg-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-8 px-6">
-          <NavLink to="/" className="flex items-baseline gap-3 py-4">
-            <span className="font-mono text-base font-medium tracking-tight">MAYO1</span>
-            <span className="text-sm text-muted">Plateforme pédagogique de signature post-quantique</span>
+          <NavLink to="/" className="py-4 font-mono text-base font-medium tracking-tight">
+            MAYO1
           </NavLink>
           <nav className="flex gap-6">
             <NavLink to="/" end className={link}>Accueil</NavLink>

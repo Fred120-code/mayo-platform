@@ -138,7 +138,7 @@ function RoomView({ session }: { session: Session }) {
 
   return (
     <div>
-      <div className="mb-6 rounded-2xl bg-accent/10 px-5 py-3 text-sm text-accent">
+      <div className="mb-6 rounded border border-l-4 border-mist border-l-warn bg-warn/5 px-4 py-2.5 text-sm text-ink">
         Cette salle peut être observée par l'administrateur de la plateforme (simulation pédagogique).
       </div>
 
@@ -199,8 +199,8 @@ function RoomView({ session }: { session: Session }) {
                 {items.map((item) => (
                   <motion.div
                     key={`${item.dir}-${item.seq}`} layout
-                    initial={{ opacity: 0, y: 14, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }}
-                    transition={{ type: "spring", stiffness: 260, damping: 24 }}
+                    initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+                    transition={{ duration: 0.15 }}
                     className={item.dir === "out" ? "ml-auto max-w-[85%]" : "mr-auto max-w-[85%]"}
                   >
                     {item.dir === "out"
@@ -220,7 +220,7 @@ function RoomView({ session }: { session: Session }) {
             <div className="mb-4 flex gap-2">
               {(["text", "file"] as const).map((m) => (
                 <button key={m} onClick={() => setMode(m)}
-                  className={`rounded-xl px-4 py-2 text-sm font-medium ${mode === m ? "bg-ink text-paper" : "bg-mist/60 text-muted"}`}>
+                  className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium ${mode === m ? "border-accent text-ink" : "border-transparent text-muted hover:text-ink"}`}>
                   {m === "text" ? "Message" : "Fichier ou image"}
                 </button>
               ))}
@@ -271,10 +271,10 @@ function VerificationChip({ v, who }: { v: Verification; who?: string }) {
 function SentCard({ msg, nameOf }: { msg: OutboxMessage; nameOf: (r: string) => string }) {
   const [label, tone] = statusUi[msg.status];
   return (
-    <div className="rounded-2xl rounded-br-md bg-accent/10 p-5">
+    <div className="rounded border border-mist border-l-4 border-l-accent bg-paper p-4">
       <p className="mb-2 text-xs text-muted">Envoyé à {nameOf(msg.recipient)}</p>
       {msg.kind === "text" ? <p className="whitespace-pre-wrap text-sm">{msg.text}</p>
-        : <p className="text-sm font-medium">📎 {msg.name} · {formatBytes(msg.size)}</p>}
+        : <p className="text-sm font-medium"><span className="text-muted">Fichier :</span> <span className="font-mono">{msg.name}</span> · {formatBytes(msg.size)}</p>}
       <div className="mt-3 flex flex-wrap gap-2">
         <Badge tone={tone}>{label}</Badge>
         {msg.verification && <VerificationChip v={msg.verification} who={nameOf(msg.recipient)} />}
@@ -288,12 +288,12 @@ function ReceivedCard({ msg, nameOf, result, busy, onVerify, onFlow }: {
 }) {
   const shown = result ?? msg.verification;
   return (
-    <div className="rounded-2xl rounded-bl-md border border-mist bg-paper p-5">
+    <div className="rounded border border-mist bg-white p-4">
       <p className="mb-2 text-xs text-muted">De {nameOf(msg.sender)} · {msg.signature_hex ? `signature de ${msg.signature_hex.length / 2} o` : "sans signature"}</p>
       {msg.kind === "text" ? <p className="whitespace-pre-wrap text-sm">{msg.text}</p> : (
         <div>
           {isImage(msg.mime) && <img src={dataUrl(msg.mime, msg.content_b64)} alt={`Image reçue : ${msg.name}`} className="mb-3 max-h-56 rounded-xl border border-mist" />}
-          <a href={dataUrl(msg.mime, msg.content_b64)} download={msg.name} className="text-sm font-medium text-accent">📎 {msg.name}</a>
+          <a href={dataUrl(msg.mime, msg.content_b64)} download={msg.name} className="font-mono text-sm text-accent underline underline-offset-2">{msg.name}</a>
         </div>
       )}
       <div className="mt-4 flex flex-wrap items-center gap-3">

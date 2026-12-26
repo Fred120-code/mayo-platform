@@ -229,10 +229,10 @@ export function Workflow({ steps, outcome, autoplay = true }: Props) {
       <AnimatePresence>
         {outcome && idx === last && (
           <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className={`mb-5 rounded-2xl px-5 py-3 text-sm font-medium text-white ${outcome.ok ? "bg-moss" : "bg-brick"}`}
+            className={`mb-5 rounded border border-l-4 border-mist px-4 py-2.5 text-sm font-medium ${outcome.ok ? "border-l-moss bg-moss/5 text-moss" : "border-l-brick bg-brick/5 text-brick"}`}
           >
             {outcome.text}
           </motion.div>
@@ -260,7 +260,7 @@ export function Workflow({ steps, outcome, autoplay = true }: Props) {
               <li key={step.number}>
                 {header && (
                   <p
-                    className={`pt-4 text-xs font-semibold ${failed ? "text-accent" : "text-muted"}`}
+                    className={`pt-4 text-xs font-semibold ${failed ? "text-brick" : "text-muted"}`}
                   >
                     Tentative {step.attempt} (ctr = {Number(step.attempt) - 1})
                     {failed ? " : échec, on recommence" : ""}
@@ -281,19 +281,19 @@ export function Workflow({ steps, outcome, autoplay = true }: Props) {
                             : "border-stone bg-paper"
                     }`}
                     animate={{
-                      scale: active ? 1.3 : 1,
+                      scale: 1,
                       boxShadow: active
-                        ? "0 0 0 6px rgba(217,119,87,.22)"
+                        ? "0 0 0 4px rgba(31,58,95,.15)"
                         : "0 0 0 0 rgba(0,0,0,0)",
                     }}
-                    transition={{ type: "spring", stiffness: 300, damping: 18 }}
+                    transition={{ duration: 0.2 }}
                   />
                   <motion.button
                     onClick={() => go(i)}
                     animate={{ opacity: active ? 1 : done ? 0.9 : 0.45 }}
-                    className={`my-1 w-full rounded-xl border px-4 py-3 text-left text-sm font-medium transition-colors ${
+                    className={`my-1 w-full rounded border px-3 py-2 text-left text-sm font-medium transition-colors ${
                       active
-                        ? "border-accent bg-white shadow-card"
+                        ? "border-accent bg-accent/5"
                         : "border-transparent"
                     }`}
                   >
@@ -306,7 +306,7 @@ export function Workflow({ steps, outcome, autoplay = true }: Props) {
         </ol>
 
         <aside
-          className="rounded-2xl border border-mist bg-white p-6"
+          className="rounded border border-mist bg-white p-5"
           aria-live="polite"
         >
           <AnimatePresence mode="wait">

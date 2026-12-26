@@ -55,7 +55,7 @@ export default function Lab() {
   const current = traces[tab];
   return (
     <div>
-      <h1 className="text-3xl font-semibold tracking-tight">Laboratoire de calcul</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">Laboratoire de calcul</h1>
       <p className="mt-2 max-w-2xl text-muted">Génère des clés, signe un message et vérifie la signature. Chaque étape vient du vrai moteur Python.</p>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[360px_1fr]">
@@ -80,7 +80,7 @@ export default function Lab() {
             {sizes.length === 0 ? <p className="text-sm text-muted">Génère les clés pour voir les tailles.</p> : (
               <dl className="grid grid-cols-2 gap-3">
                 {sizes.map(([k, v]) => (
-                  <div key={k} className="rounded-2xl bg-paper p-4"><dt className="text-xs text-muted">{k}</dt><dd className="mt-1 text-xl font-semibold tracking-tight">{v}</dd></div>
+                  <div key={k} className="rounded border border-mist bg-paper p-3"><dt className="text-xs uppercase tracking-wide text-muted">{k}</dt><dd className="mt-1 font-mono text-lg font-medium">{v}</dd></div>
                 ))}
               </dl>
             )}
@@ -91,7 +91,7 @@ export default function Lab() {
           <div className="mb-6 flex flex-wrap gap-2" role="tablist">
             {TABS.map(([k, l]) => (
               <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
-                className={`rounded-xl px-4 py-2 text-sm font-medium ${tab === k ? "bg-ink text-paper" : "bg-mist/60 text-muted hover:text-ink"}`}>{l}</button>
+                className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium ${tab === k ? "border-accent text-ink" : "border-transparent text-muted hover:text-ink"}`}>{l}</button>
             ))}
           </div>
           {current ? <Workflow steps={current.steps} outcome={current.outcome} />

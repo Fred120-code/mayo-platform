@@ -71,7 +71,7 @@ export default function Admin() {
     <div>
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight">Console administrateur</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Console administrateur</h1>
           <p className="mt-1 text-sm text-muted">
             Tu es l'attaquant au milieu du canal. {adminFp ? <>Ton empreinte : <span className="font-mono">{adminFp}</span></> : "Tes clés seront créées à ta première signature."}
           </p>
@@ -86,7 +86,7 @@ export default function Admin() {
             {rooms.map((r) => (
               <li key={r.code}>
                 <button onClick={() => setSelected(r.code)}
-                  className={`w-full rounded-2xl border p-4 text-left transition ${selected === r.code ? "border-accent bg-accent/5" : "border-mist hover:border-stone"}`}>
+                  className={`w-full rounded border p-3 text-left transition ${selected === r.code ? "border-accent bg-accent/5" : "border-mist hover:border-stone"}`}>
                   <div className="flex items-center justify-between">
                     <span className="font-mono font-medium">{r.code}</span>
                     {r.intercept && <Badge tone="warn">interception</Badge>}
@@ -125,7 +125,7 @@ function RoomPanel({ detail, token, onChange, onError }: {
         <label className="flex cursor-pointer items-center gap-3 text-sm font-medium">
           Interception
           <button role="switch" aria-checked={detail.intercept} aria-label="Interception" onClick={() => void call("intercept", { enabled: !detail.intercept })}
-            className={`relative h-7 w-12 rounded-full transition ${detail.intercept ? "bg-accent" : "bg-stone"}`}>
+            className={`relative h-7 w-12 rounded-full transition ${detail.intercept ? "bg-warn" : "bg-stone"}`}>
             <motion.span layout className="absolute top-1 h-5 w-5 rounded-full bg-white" style={{ left: detail.intercept ? 24 : 4 }} />
           </button>
         </label>
@@ -162,7 +162,7 @@ function MessageRow({ m, call }: { m: AdminMessage; call: (path: string, body?: 
   const base = `messages/${m.seq}`;
 
   return (
-    <div className={`rounded-2xl border p-5 ${m.status === "held" ? "border-accent bg-accent/5" : "border-mist"}`}>
+    <div className={`rounded border p-4 ${m.status === "held" ? "border-warn border-l-4 bg-warn/5" : "border-mist"}`}>
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <span className="font-semibold">n°{m.seq}</span>
         <span>{who(m.sender)} → {who(m.recipient)}</span>
@@ -176,7 +176,7 @@ function MessageRow({ m, call }: { m: AdminMessage; call: (path: string, body?: 
         {m.kind === "text" ? <p className="whitespace-pre-wrap">{m.text}</p> : (
           <div>
             {isImage(m.mime) && <img src={dataUrl(m.mime, m.content_b64)} alt={m.name} className="mb-2 max-h-40 rounded-lg border border-mist" />}
-            <p className="font-medium">📎 {m.name}</p>
+            <p className="font-mono font-medium">{m.name}</p>
           </div>
         )}
       </div>

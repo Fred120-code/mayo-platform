@@ -1,0 +1,20 @@
+import { Navigate, Route, Routes } from "react-router-dom";
+import Layout from "./components/Layout";
+import Admin from "./pages/Admin";
+import Home from "./pages/Home";
+import Lab from "./pages/Lab";
+import Room from "./pages/Room";
+
+export default function App() {
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route path="/" element={<Home />} />
+        <Route path="/room/:code" element={<Room />} />
+        <Route path="/lab" element={<Lab />} />
+        <Route path="/admin" element={<Admin />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
+  );
+}

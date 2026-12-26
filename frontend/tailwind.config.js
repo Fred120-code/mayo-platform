@@ -4,22 +4,31 @@ export default {
   theme: {
     extend: {
       colors: {
-        ink: "#141413",
-        paper: "#faf9f5",
-        mist: "#e8e6dc",
-        stone: "#b0aea5",
-        muted: "#5e5d59",
-        accent: "#d97757",
-        sky: "#6a9bcc",
-        moss: "#788c5d",
-        brick: "#b5483a",
+        ink: "#0f172a",     // texte principal (slate 900)
+        paper: "#f6f7f9",   // fonds secondaires, champs
+        mist: "#dde2e8",    // bordures
+        stone: "#94a3b8",   // texte désactivé, placeholders
+        muted: "#4b5563",   // texte secondaire
+        accent: "#1f3a5f",  // bleu marine : liens, sélection, éléments actifs
+        warn: "#a15c07",    // ambre : avertissements, interception
+        sky: "#2b6cb0",     // information
+        moss: "#2f7d4f",    // succès
+        brick: "#b42318",   // erreur
       },
       fontFamily: {
-        sans: ["system-ui", "-apple-system", "Segoe UI", "Roboto", "Arial", "sans-serif"],
-        mono: ["ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"],
+        sans: ['"IBM Plex Sans"', "system-ui", "-apple-system", "Segoe UI", "Roboto", "Arial", "sans-serif"],
+        mono: ['"IBM Plex Mono"', "ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"],
+      },
+      // Arrondis volontairement faibles pour un rendu d'outil technique.
+      borderRadius: {
+        md: "4px",
+        lg: "4px",
+        xl: "4px",
+        "2xl": "6px",
+        "3xl": "6px",
       },
       boxShadow: {
-        card: "0 1px 2px rgba(20,20,19,.04), 0 12px 32px rgba(20,20,19,.06)",
+        card: "none",
       },
     },
   },

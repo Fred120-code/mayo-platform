@@ -1,27 +1,28 @@
 import { NavLink, Outlet } from "react-router-dom";
 
 const link = ({ isActive }: { isActive: boolean }) =>
-  `rounded-xl px-4 py-2 text-sm font-medium transition ${isActive ? "bg-ink text-paper" : "text-muted hover:text-ink"}`;
+  `-mb-px border-b-2 px-1 py-4 text-sm font-medium transition-colors ${
+    isActive ? "border-accent text-ink" : "border-transparent text-muted hover:text-ink"
+  }`;
 
 export default function Layout() {
   return (
-    <div className="min-h-screen">
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
-        <NavLink to="/" className="text-xl font-semibold tracking-tight">
-          MAYO<span className="text-accent">.</span>platform
-        </NavLink>
-        <nav className="flex gap-1">
-          <NavLink to="/" end className={link}>Accueil</NavLink>
-          <NavLink to="/lab" className={link}>Laboratoire</NavLink>
-          <NavLink to="/admin" className={link}>Admin</NavLink>
-        </nav>
+    <div className="flex min-h-screen flex-col">
+      <header className="border-b border-mist bg-white">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-8 px-6">
+          <NavLink to="/" className="py-4 font-mono text-base font-medium tracking-tight">
+            MAYO1
+          </NavLink>
+          <nav className="flex gap-6">
+            <NavLink to="/" end className={link}>Accueil</NavLink>
+            <NavLink to="/lab" className={link}>Laboratoire</NavLink>
+            <NavLink to="/oscar" className={link}>Oscar</NavLink>
+          </nav>
+        </div>
       </header>
-      <main className="mx-auto max-w-6xl px-6 pb-20">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-10">
         <Outlet />
       </main>
-      <footer className="mx-auto max-w-6xl px-6 pb-10 text-xs text-muted">
-        Projet éducatif : implémentation MAYO1 non validée par les vecteurs officiels. Ne protège aucune donnée réelle.
-      </footer>
     </div>
   );
 }

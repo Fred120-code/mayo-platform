@@ -1,0 +1,22 @@
+# Blueprint Render : https://render.com/docs/blueprint-spec
+# Un seul service web Docker qui sert le frontend compilé, l'API et les WebSockets.
+services:
+  - type: web
+    name: mayo-platform
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: true
+    # Les salles sont en mémoire : une seule instance, jamais plus.
+    numInstances: 1
+    envVars:
+      # Mot de passe d'Oscar (console attaquant). Render en génère un aléatoire,
+      # visible dans l'onglet Environment du service.
+      - key: ADMIN_PASSWORD
+        generateValue: true
+      - key: ROOM_TTL_SECONDS
+        value: "1800"
+      - key: MAX_ROOMS
+        value: "100"

@@ -11,8 +11,9 @@ const PARAMS: [string, string, string][] = [
   ["m", "64", "nombre d'équations"],
   ["o", "8", "dimension de l'huile"],
   ["k", "9", "copies (whipping)"],
-  ["sig", "454 o", "taille de signature"],
-  ["pk", "1420 o", "clé publique compacte"],
+  ["sig", "321 o", "taille de signature"],
+  ["pk", "1168 o", "clé publique compacte"],
+  ["sk", "24 o", "clé secrète compacte"],
 ];
 
 export default function Home() {

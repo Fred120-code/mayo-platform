@@ -19,7 +19,7 @@ def bearer(authorization: str | None) -> str:
 
 def admin_only(authorization: str | None) -> None:
     if not PLATFORM.admin_ok(bearer(authorization)):
-        raise RoomError(401, "Session administrateur invalide ou expirée.")
+        raise RoomError(401, "Session d'Oscar invalide ou expirée.")
 
 
 class NameBody(BaseModel):

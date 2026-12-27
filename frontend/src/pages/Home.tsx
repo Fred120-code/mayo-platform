@@ -11,8 +11,9 @@ const PARAMS: [string, string, string][] = [
   ["m", "64", "nombre d'équations"],
   ["o", "8", "dimension de l'huile"],
   ["k", "9", "copies (whipping)"],
-  ["sig", "454 o", "taille de signature"],
-  ["pk", "1420 o", "clé publique compacte"],
+  ["sig", "321 o", "taille de signature"],
+  ["pk", "1168 o", "clé publique compacte"],
+  ["sk", "24 o", "clé secrète compacte"],
 ];
 
 export default function Home() {
@@ -48,7 +49,7 @@ export default function Home() {
           <h1 className="text-3xl font-semibold tracking-tight">Échange de messages signés avec MAYO1</h1>
           <p className="mt-4 max-w-2xl leading-relaxed text-muted">
             Deux participants rejoignent une salle à l'aide d'un code. L'expéditeur signe un message ou un fichier avec MAYO1,
-            le destinataire en vérifie l'authenticité et l'intégrité. Un administrateur peut intercepter, modifier ou rejouer
+            le destinataire en vérifie l'authenticité et l'intégrité. Oscar, l'attaquant, peut intercepter, modifier ou rejouer
             le trafic afin d'observer le comportement de la vérification.
           </p>
         </div>

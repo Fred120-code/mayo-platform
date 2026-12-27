@@ -234,7 +234,7 @@ class Platform:
     # ---------------------------------------------------------------- admin
     def admin_login(self, password: str) -> str:
         if not secrets.compare_digest(password.encode(), self.admin_password.encode()):
-            raise RoomError(401, "Mot de passe administrateur incorrect.")
+            raise RoomError(401, "Mot de passe d'Oscar incorrect.")
         token = secrets.token_urlsafe(24)
         self._admin_tokens[token] = time.time() + ADMIN_TOKEN_TTL
         return token
@@ -294,14 +294,14 @@ class Platform:
             env.history.append("Un bit de la signature a été inversé.")
         elif op == "swap_public_key":
             env.public_key = (await self._admin()).cpk
-            env.history.append("La clé publique a été remplacée par celle de l'admin.")
+            env.history.append("La clé publique a été remplacée par celle d'Oscar.")
         elif op == "resign_with_admin_key":
             keys = await self._admin()
             data = signed_bytes(msg_id=env.id, ts=env.ts, kind=env.kind, name=env.name,
                                 sender=env.sender, recipient=env.recipient, content=env.content)
             env.signature = await run_in_threadpool(sign_message, keys.esk, data)
             env.public_key = keys.cpk
-            env.history.append("Le message a été re-signé avec la clé de l'admin (usurpation).")
+            env.history.append("Le message a été re-signé avec la clé d'Oscar (usurpation).")
         else:
             raise RoomError(422, "Opération inconnue.")
         await self.hub.to_admin({"type": "message_updated", "room": room.code,
@@ -313,7 +313,7 @@ class Platform:
         env = self._find(room, seq)
         if env.status != "held":
             raise RoomError(409, "Ce message n'est pas retenu.")
-        env.history.append("Libéré par l'admin.")
+        env.history.append("Libéré par Oscar.")
         await self._deliver(room, env)
         return env.to_view(admin=True)
 
@@ -323,7 +323,7 @@ class Platform:
         if env.status != "held":
             raise RoomError(409, "Ce message n'est pas retenu.")
         env.status = "dropped"
-        env.history.append("Bloqué par l'admin (jamais livré).")
+        env.history.append("Bloqué par Oscar (jamais livré).")
         await self.hub.to_role(room.code, env.sender,
                                {"type": "message_status", "seq": seq, "status": "dropped"})
         await self.hub.to_admin({"type": "message_updated", "room": room.code,
@@ -363,7 +363,7 @@ class Platform:
                 raise RoomError(422, "Mode d'injection inconnu.")
             env = Envelope(msg_id, seq, claim_from, to, kind, name, mime, content, ts,
                            signature, public_key, origin="admin")
-            note = f"Injecté par l'admin (mode {mode}), expéditeur affiché : {claim_from}."
+            note = f"Injecté par Oscar (mode {mode}), expéditeur affiché : {claim_from}."
         env.history.append(note)
         await self._dispatch(room, env)
         return env.to_view(admin=True)

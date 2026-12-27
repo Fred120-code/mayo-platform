@@ -17,6 +17,7 @@ export default function Layout() {
             <NavLink to="/" end className={link}>Accueil</NavLink>
             <NavLink to="/lab" className={link}>Laboratoire</NavLink>
             <NavLink to="/oscar" className={link}>Oscar</NavLink>
+            <NavLink to="/docs" className={link}>Docs</NavLink>
           </nav>
         </div>
       </header>

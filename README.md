@@ -59,6 +59,7 @@ et les salles, gardées en mémoire, sont perdues à chaque redémarrage.
 | `/room/:code` | salle en temps réel : clés, empreinte de confiance, messages et fichiers signés, vérification et workflow animé |
 | `/oscar` | console d'Oscar, l'attaquant au milieu du canal : salles, trafic, interception, modification, blocage, injection, rejeu |
 | `/lab` | laboratoire de calcul : génération, signature et vérification pas à pas |
+| `/docs` | documentation : le sujet (signature post-quantique, MAYO) et ce que permet la plateforme |
 
 ## Tests
 

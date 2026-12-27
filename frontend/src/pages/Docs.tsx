@@ -1,198 +1,169 @@
-import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link, NavLink, useLocation, useParams } from "react-router-dom";
+import { GROUPS, PAGES, href } from "../docs/registry";
 
-const SECTIONS = [
-  { id: "sujet", title: "Le sujet" },
-  { id: "signature", title: "Signature numérique" },
-  { id: "mayo", title: "MAYO en bref" },
-  { id: "operations", title: "Les trois opérations" },
-  { id: "plateforme", title: "La plateforme" },
-  { id: "verdicts", title: "Les verdicts" },
-  { id: "parcours", title: "Parcours conseillé" },
-  { id: "limites", title: "Limites" },
-];
+type TocItem = { id: string; text: string; level: 2 | 3 };
 
-const VERDICTS: [string, string, string][] = [
-  ["authentic", "Authentique", "Le contenu est intact et la clé correspond à l'empreinte de confiance."],
-  ["invalid", "Invalide", "Le contenu ou la signature a été modifié en route."],
-  ["unknown_key", "Clé inconnue", "La signature est valide, mais avec une autre clé que celle attendue : usurpation d'identité."],
-  ["unsigned", "Non signé", "Le message ne porte aucune signature."],
-  ["replay", "Rejeu", "La signature est valide, mais ce message a déjà été reçu."],
-  ["unconfirmed", "Non confirmé", "La signature est valide, mais aucune empreinte de confiance n'a été fournie pour la comparer."],
-];
+function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
+  const [query, setQuery] = useState("");
+  const q = query.trim().toLowerCase();
+  const groups = GROUPS.map((g) => ({
+    ...g,
+    pages: g.pages.filter((p) => !q || `${p.title} ${p.lead}`.toLowerCase().includes(q)),
+  })).filter((g) => g.pages.length > 0);
 
-function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <section id={id} className="scroll-mt-6 border-t border-mist pt-8">
-      <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
-      <div className="mt-3 space-y-3 leading-relaxed text-ink/90">{children}</div>
-    </section>
+    <div className="space-y-6">
+      <label className="relative block">
+        <span className="sr-only">Filtrer la documentation</span>
+        <svg viewBox="0 0 16 16" className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-stone"
+          fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden><circle cx="7" cy="7" r="4.5" /><path d="m10.5 10.5 3 3" /></svg>
+        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Filtrer…"
+          className="w-full rounded-md border border-mist bg-white py-1.5 pl-8 pr-3 text-sm placeholder:text-stone focus:border-accent focus:outline-none" />
+      </label>
+      {groups.map((g) => (
+        <div key={g.title}>
+          <p className="mb-1.5 px-2.5 text-xs font-semibold text-ink">{g.title}</p>
+          <ul className="space-y-px">
+            {g.pages.map((p) => (
+              <li key={p.slug}>
+                <NavLink to={href(p.slug)} end onClick={onNavigate}
+                  className={({ isActive }) => `block rounded-md px-2.5 py-1.5 text-[13.5px] transition-colors ${
+                    isActive ? "bg-accent/[0.07] font-medium text-accent" : "text-muted hover:bg-paper hover:text-ink"}`}>
+                  {p.title}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      {groups.length === 0 && <p className="px-2.5 text-sm text-muted">Aucune page ne correspond.</p>}
+    </div>
   );
 }
 
-function Term({ children }: { children: ReactNode }) {
-  return <code className="rounded-sm bg-paper px-1 py-0.5 font-mono text-[0.85em]">{children}</code>;
+function useToc(slug: string, root: React.RefObject<HTMLElement>) {
+  const [items, setItems] = useState<TocItem[]>([]);
+  const [active, setActive] = useState("");
+
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const heads = Array.from(el.querySelectorAll<HTMLHeadingElement>("h2[id], h3[id]"));
+    setItems(heads.map((h) => ({ id: h.id, text: h.textContent?.replace(/#$/, "").trim() ?? "", level: h.tagName === "H2" ? 2 : 3 })));
+    // Section active : le dernier titre passé sous le haut de l'écran, ou le dernier titre en bas de page.
+    let frame = 0;
+    const update = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+        let current = heads[0];
+        for (const h of heads) if (h.getBoundingClientRect().top < 140) current = h;
+        if (atBottom && heads.length) current = heads[heads.length - 1];
+        setActive(current?.id ?? "");
+      });
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [slug, root]);
+
+  return { items, active };
 }
 
 export default function Docs() {
+  const { slug = "" } = useParams();
+  const { hash } = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const article = useRef<HTMLElement>(null);
+
+  const index = PAGES.findIndex((p) => p.slug === slug);
+  const page = PAGES[index] ?? PAGES[0];
+  const prev = index > 0 ? PAGES[index - 1] : null;
+  const next = index >= 0 && index < PAGES.length - 1 ? PAGES[index + 1] : null;
+  const { items, active } = useToc(page.slug, article);
+  const Content = useMemo(() => page.component, [page]);
+
+  useEffect(() => {
+    document.title = `${page.title} · Docs MAYO1`;
+    if (hash) document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView();
+    else window.scrollTo(0, 0);
+    return () => { document.title = "MAYO Platform"; };
+  }, [page, hash]);
+
   return (
-    <div className="grid gap-10 lg:grid-cols-[200px_1fr]">
-      <nav aria-label="Sommaire" className="lg:sticky lg:top-6 lg:self-start">
-        <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted">Sommaire</p>
-        <ol className="space-y-1.5 text-sm">
-          {SECTIONS.map((s) => (
-            <li key={s.id}>
-              <a href={`#${s.id}`} className="text-muted hover:text-ink">{s.title}</a>
-            </li>
-          ))}
-        </ol>
-      </nav>
+    <div className="mx-auto flex w-full max-w-[1400px] gap-10 px-4 sm:px-6">
+      <aside className="hidden w-60 shrink-0 lg:block">
+        <div className="sticky top-0 max-h-screen overflow-y-auto py-8 pr-2 [scrollbar-width:thin] [scrollbar-color:#dde2e8_transparent]">
+          <Sidebar />
+        </div>
+      </aside>
 
-      <article className="max-w-3xl space-y-8">
-        <header>
-          <h1 className="text-2xl font-semibold tracking-tight">Documentation</h1>
-          <p className="mt-3 leading-relaxed text-muted">
-            Ce que l'on étudie, pourquoi c'est important, et comment la plateforme permet de l'observer concrètement.
-          </p>
-        </header>
+      <div className="min-w-0 flex-1 py-6 lg:py-10">
+        <div className="mb-6 lg:hidden">
+          <button onClick={() => setMenuOpen((o) => !o)} aria-expanded={menuOpen}
+            className="flex w-full items-center justify-between rounded-md border border-mist px-3 py-2 text-sm">
+            <span><span className="text-muted">{page.group} /</span> <span className="font-medium">{page.title}</span></span>
+            <span className="text-stone" aria-hidden>{menuOpen ? "▴" : "▾"}</span>
+          </button>
+          {menuOpen && <div className="mt-2 rounded-md border border-mist p-3"><Sidebar onNavigate={() => setMenuOpen(false)} /></div>}
+        </div>
 
-        <Section id="sujet" title="Le sujet : la signature post-quantique">
-          <p>
-            Aujourd'hui, la plupart des signatures numériques (RSA, ECDSA) reposent sur des problèmes mathématiques,
-            comme la factorisation, qu'un ordinateur quantique suffisamment puissant saurait résoudre rapidement grâce à
-            l'algorithme de Shor. Ce jour-là, ces signatures pourront être falsifiées.
-          </p>
-          <p>
-            La cryptographie <strong>post-quantique</strong> remplace ces fondations par des problèmes que l'on pense
-            difficiles même pour un ordinateur quantique. Le NIST (l'organisme de normalisation américain) mène une
-            compétition pour choisir de nouveaux standards. <strong>MAYO</strong> est l'un des candidats retenus pour les
-            signatures.
-          </p>
-        </Section>
+        <div className="flex gap-10">
+          <div className="min-w-0 max-w-3xl flex-1">
+            <nav aria-label="Fil d'Ariane" className="flex items-center gap-1.5 text-[13px] text-muted">
+              <Link to="/docs" className="hover:text-ink">Docs</Link>
+              <span className="text-stone">/</span>
+              <span>{page.group}</span>
+            </nav>
+            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink">{page.title}</h1>
+            <p className="mt-3 text-lg leading-8 text-muted">{page.lead}</p>
 
-        <Section id="signature" title="Rappel : à quoi sert une signature numérique">
-          <p>Une signature numérique garantit deux choses au destinataire d'un message :</p>
-          <ul className="list-disc space-y-1 pl-5">
-            <li><strong>l'authenticité</strong> : le message vient bien de la personne qui prétend l'avoir envoyé ;</li>
-            <li><strong>l'intégrité</strong> : le message n'a pas été modifié en chemin.</li>
-          </ul>
-          <p>
-            Chaque participant possède une <strong>clé secrète</strong>, qui sert à signer, et une <strong>clé publique</strong>,
-            qui permet à tout le monde de vérifier. Pour être sûr que la clé publique reçue est la bonne, on compare son
-            <strong> empreinte</strong> (un court résumé de la clé) avec celle obtenue par un autre canal : de vive voix, par
-            téléphone, etc.
-          </p>
-        </Section>
+            <article ref={article} key={page.slug} className="docs-prose mt-8 border-t border-mist pt-8">
+              <Content />
+            </article>
 
-        <Section id="mayo" title="MAYO en bref">
-          <p>
-            MAYO est une signature <strong>multivariée</strong> : sa sécurité repose sur la difficulté de résoudre un grand
-            système d'équations quadratiques à plusieurs variables. Résoudre un tel système au hasard est très difficile ;
-            MAYO cache dedans une structure secrète, appelée <strong>huile et vinaigre</strong> (Oil and Vinegar), qui
-            rend la résolution facile uniquement pour celui qui la connaît.
-          </p>
-          <p>
-            Sa particularité est le <strong>whipping</strong> (« fouettage ») : on combine plusieurs copies (k) du système
-            pour pouvoir utiliser un espace d'huile très petit. Résultat : des clés et des signatures bien plus compactes que
-            dans l'Oil and Vinegar classique.
-          </p>
-          <p>
-            La plateforme utilise le jeu de paramètres <strong>MAYO1</strong> : corps fini à 16 éléments (q = 16),
-            66 variables, 64 équations, huile de dimension 8, 9 copies. Une signature pèse <Term>321 o</Term>, une clé
-            publique compacte <Term>1168 o</Term> et une clé secrète compacte seulement <Term>24 o</Term>.
-          </p>
-        </Section>
-
-        <Section id="operations" title="Les trois opérations">
-          <ol className="list-decimal space-y-2 pl-5">
-            <li>
-              <strong>Génération de clés.</strong> À partir d'une graine aléatoire, on fabrique la structure secrète (l'espace
-              d'huile) et le système public d'équations qui la cache.
-            </li>
-            <li>
-              <strong>Signature.</strong> Le message est haché, puis le signataire utilise sa connaissance de l'huile pour trouver
-              une solution du système public qui correspond à ce haché. Cette solution est la signature.
-            </li>
-            <li>
-              <strong>Vérification.</strong> Le destinataire injecte la signature dans le système public et vérifie que le
-              résultat est bien le haché du message. Aucun secret n'est nécessaire.
-            </li>
-          </ol>
-          <p>
-            Le <Link to="/lab" className="text-accent underline underline-offset-2">laboratoire</Link> déroule ces trois étapes
-            pas à pas, avec les valeurs intermédiaires.
-          </p>
-        </Section>
-
-        <Section id="plateforme" title="Ce que permet la plateforme">
-          <p>La plateforme met en scène trois personnages classiques de la cryptographie :</p>
-          <dl className="divide-y divide-mist border-y border-mist">
-            {[
-              ["Alice", "L'expéditrice. Elle crée une salle, génère ses clés et envoie des messages ou des fichiers signés avec MAYO1."],
-              ["Bob", "Le destinataire. Il rejoint la salle avec le code d'Alice, vérifie chaque message en fournissant l'empreinte de confiance d'Alice, et peut lui répondre."],
-              ["Oscar", "L'attaquant placé au milieu du canal. Il voit tout le trafic et peut intercepter, modifier, bloquer, injecter ou rejouer des messages."],
-            ].map(([name, text]) => (
-              <div key={name} className="grid gap-1 py-3 sm:grid-cols-[100px_1fr]">
-                <dt className="font-mono font-medium">{name}</dt>
-                <dd className="text-sm text-muted">{text}</dd>
-              </div>
-            ))}
-          </dl>
-          <p>
-            Les échanges se font en temps réel. À chaque vérification, une animation montre le chemin suivi (haché du message,
-            évaluation du système public, comparaison) et l'endroit exact où la vérification échoue si Oscar est intervenu.
-          </p>
-        </Section>
-
-        <Section id="verdicts" title="Les verdicts de vérification">
-          <p>Quand Bob vérifie un message, la plateforme rend l'un des verdicts suivants :</p>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="text-left text-xs uppercase tracking-wide text-muted">
-                  <th className="py-2 pr-4 font-medium">Code</th>
-                  <th className="py-2 pr-4 font-medium">Verdict</th>
-                  <th className="py-2 font-medium">Signification</th>
-                </tr>
-              </thead>
-              <tbody>
-                {VERDICTS.map(([code, label, text]) => (
-                  <tr key={code} className="border-t border-mist align-top">
-                    <td className="py-2 pr-4 font-mono">{code}</td>
-                    <td className="py-2 pr-4 whitespace-nowrap">{label}</td>
-                    <td className="py-2 text-muted">{text}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <nav aria-label="Pages voisines" className="mt-16 grid gap-3 border-t border-mist pt-6 sm:grid-cols-2">
+              {prev ? (
+                <Link to={href(prev.slug)} className="group rounded-md border border-mist p-4 hover:border-stone">
+                  <p className="text-xs text-muted">← Précédent</p>
+                  <p className="mt-1 font-medium text-ink group-hover:text-accent">{prev.title}</p>
+                </Link>
+              ) : <span />}
+              {next && (
+                <Link to={href(next.slug)} className="group rounded-md border border-mist p-4 text-right hover:border-stone">
+                  <p className="text-xs text-muted">Suivant →</p>
+                  <p className="mt-1 font-medium text-ink group-hover:text-accent">{next.title}</p>
+                </Link>
+              )}
+            </nav>
           </div>
-          <p>
-            La signature couvre le contenu mais aussi l'identifiant du message, son horodatage, l'expéditeur et le destinataire :
-            Oscar ne peut donc ni changer un seul octet ni réutiliser une signature ailleurs sans être détecté.
-          </p>
-        </Section>
 
-        <Section id="parcours" title="Parcours conseillé">
-          <ol className="list-decimal space-y-2 pl-5">
-            <li>Sur l'<Link to="/" className="text-accent underline underline-offset-2">accueil</Link>, crée une salle en tant qu'Alice et note le code.</li>
-            <li>Dans un autre onglet, rejoins la salle en tant que Bob. Chacun génère ses clés et échange son empreinte.</li>
-            <li>Alice envoie un message signé ; Bob le vérifie : verdict <Term>authentic</Term>.</li>
-            <li>Ouvre la <Link to="/oscar" className="text-accent underline underline-offset-2">console d'Oscar</Link>, active l'interception et modifie le prochain message : verdict <Term>invalid</Term>.</li>
-            <li>Rejoue un ancien message : verdict <Term>replay</Term>. Injecte un message signé avec la clé d'Oscar : verdict <Term>unknown_key</Term>.</li>
-          </ol>
-        </Section>
-
-        <Section id="limites" title="Limites">
-          <ul className="list-disc space-y-1 pl-5">
-            <li>
-              C'est un projet <strong>pédagogique</strong> : l'implémentation de MAYO n'est pas validée par les vecteurs de test
-              officiels et ne doit protéger aucune donnée réelle.
-            </li>
-            <li>Pour simplifier la démonstration, le serveur détient les clés secrètes des participants.</li>
-            <li>Les salles sont gardées en mémoire et disparaissent au redémarrage du serveur.</li>
-          </ul>
-        </Section>
-      </article>
+          {items.length > 0 && (
+            <aside className="hidden w-52 shrink-0 xl:block">
+              <div className="sticky top-10">
+                <p className="mb-3 text-xs font-semibold text-ink">Sur cette page</p>
+                <ul className="space-y-2 border-l border-mist text-[13px]">
+                  {items.map((it) => (
+                    <li key={it.id}>
+                      <a href={`#${it.id}`}
+                        className={`-ml-px block border-l py-0.5 transition-colors ${it.level === 3 ? "pl-6" : "pl-3"} ${
+                          active === it.id ? "border-accent font-medium text-accent" : "border-transparent text-muted hover:text-ink"}`}>
+                        {it.text}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </aside>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

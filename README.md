@@ -18,7 +18,7 @@ ADMIN_PASSWORD="choisis-un-mot-de-passe" uvicorn server:app --reload
 - Sans `ADMIN_PASSWORD`, un mot de passe temporaire est affiché au démarrage.
 - **Un seul worker** : les salles et les clés sont en mémoire.
 - Laboratoire de calcul (inchangé) : http://127.0.0.1:8000
-- Documentation interactive de l'API : http://127.0.0.1:8000/docs
+- Documentation interactive de l'API : http://127.0.0.1:8000/api/docs
 
 Variables : `ADMIN_PASSWORD`, `CORS_ORIGINS` (défaut `http://localhost:5173`),
 `ROOM_TTL_SECONDS` (1800), `MAX_ROOMS` (100).

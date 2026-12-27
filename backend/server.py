@@ -35,7 +35,14 @@ async def lifespan(_: FastAPI):
     task.cancel()
 
 
-app = FastAPI(title="MAYO Platform", lifespan=lifespan)
+app = FastAPI(
+    title="MAYO Platform",
+    lifespan=lifespan,
+    # /docs est la page Docs du frontend : la doc interactive de l'API passe sous /api.
+    docs_url="/api/docs",
+    redoc_url=None,
+    openapi_url="/api/openapi.json",
+)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[o for o in os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",") if o],

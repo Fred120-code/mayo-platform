@@ -234,7 +234,7 @@ function Injection({ detail, delivered, call }: {
         <Field label="Destinataire"><select className={inputClass} value={to} onChange={(e) => setTo(e.target.value as "alice" | "bob")} aria-label="Destinataire">
           <option value="alice">{names("alice")}</option><option value="bob">{names("bob")}</option></select></Field>
         <Field label="Expéditeur affiché"><select className={inputClass} value={claim} onChange={(e) => setClaim(e.target.value as typeof claim)} aria-label="Expéditeur affiché">
-          <option value="alice">{names("alice")}</option><option value="bob">{names("bob")}</option><option value="admin">Administrateur</option></select></Field>
+          <option value="alice">{names("alice")}</option><option value="bob">{names("bob")}</option><option value="admin">Oscar</option></select></Field>
         <Field label="Signature"><select className={inputClass} value={mode} onChange={(e) => setMode(e.target.value as typeof mode)} aria-label="Mode de signature">
           {MODES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></Field>
       </div>

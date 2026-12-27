@@ -49,7 +49,7 @@ export default function Home() {
           <h1 className="text-3xl font-semibold tracking-tight">Échange de messages signés avec MAYO1</h1>
           <p className="mt-4 max-w-2xl leading-relaxed text-muted">
             Deux participants rejoignent une salle à l'aide d'un code. L'expéditeur signe un message ou un fichier avec MAYO1,
-            le destinataire en vérifie l'authenticité et l'intégrité. Un administrateur peut intercepter, modifier ou rejouer
+            le destinataire en vérifie l'authenticité et l'intégrité. Oscar, l'attaquant, peut intercepter, modifier ou rejouer
             le trafic afin d'observer le comportement de la vérification.
           </p>
         </div>

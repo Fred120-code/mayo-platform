@@ -30,8 +30,8 @@
   .docs-prose h2 + *, .docs-prose h3 + * { @apply mt-3; }
   .docs-prose strong { @apply font-semibold text-ink; }
   .docs-prose a:not(.not-prose a) { @apply font-medium text-accent underline decoration-accent/30 underline-offset-[3px] hover:decoration-accent; }
-  .docs-prose ul { @apply list-disc space-y-1.5 pl-5 marker:text-stone; }
-  .docs-prose ol { @apply list-decimal space-y-1.5 pl-5 marker:font-mono marker:text-xs marker:text-muted; }
+  .docs-prose ul:not(.not-prose, .not-prose ul) { @apply list-disc space-y-1.5 pl-5 marker:text-stone; }
+  .docs-prose ol:not(.not-prose, .not-prose ol) { @apply list-decimal space-y-1.5 pl-5 marker:font-mono marker:text-xs marker:text-muted; }
   .docs-prose :not(pre) > code { @apply rounded-sm border border-mist bg-paper px-1 py-px font-mono text-[0.84em] text-ink; }
   .docs-prose table { @apply w-full border-collapse text-sm; }
   .docs-prose th { @apply border-b border-mist py-2 pr-4 text-left text-xs font-medium uppercase tracking-wide text-muted; }
